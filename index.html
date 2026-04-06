@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ODP.NET Complete Guide – Labs 1-6 + Quiz Solutions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg: #080c14;
+            --surface: #0d1526;
+            --surface2: #111d33;
+            --border: #1e2f4a;
+            --border-bright: #2a4070;
+            --text: #d4e4ff;
+            --muted: #6b8ab5;
+            --dim: #3a5278;
+            --blue: #3b82f6;
+            --blue-b: #60a5fa;
+            --blue-g: rgba(59,130,246,0.12);
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --red: #f87171;
+            --purple: #a78bfa;
+            --code-bg: #060a12;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; line-height:1.6; min-height:100vh; }
+        h1,h2,h3,h4,.syne { font-family:'Syne',sans-serif; }
+        code,pre,.mono { font-family:'IBM Plex Mono',monospace; }
+
+        /* ── NAV ── */
+        nav {
+            background:rgba(8,12,20,0.93);
+            backdrop-filter:blur(16px);
+            border-bottom:1px solid var(--border);
+            position:sticky; top:0; z-index:200;
+            padding:0 1.5rem;
+        }
+        .nav-inner {
+            max-width:1400px; margin:0 auto;
+            display:flex; align-items:center; justify-content:space-between;
+            gap:1rem; min-height:60px; flex-wrap:wrap; padding:0.5rem 0;
+        }
+        .nav-brand { display:flex; align-items:center; gap:0.65rem; flex-shrink:0; }
+        .nav-logo  { width:34px;height:34px;background:var(--blue);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem; }
+        .nav-title { font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;letter-spacing:-0.02em;white-space:nowrap; }
+        .nbadge    { font-size:0.6rem;padding:2px 9px;border-radius:999px;white-space:nowrap; }
+        .nbadge-blue   { background:rgba(59,130,246,0.1);border:1px solid rgba(96,165,250,0.3);color:var(--blue-b); }
+        .nbadge-green  { background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:var(--emerald); }
+        .nbadge-purple { background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.3);color:var(--purple); }
+        .nav-actions { display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap; }
+        .btn-amber  { display:flex;align-items:center;gap:0.4rem;background:var(--amber);color:#000;border:none;padding:0.4rem 0.9rem;border-radius:999px;font-size:0.73rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity 0.2s;white-space:nowrap; }
+        .btn-amber:hover { opacity:0.85; }
+        .btn-ghost  { display:flex;align-items:center;gap:0.4rem;background:transparent;color:var(--muted);border:1px solid var(--border);padding:0.4rem 0.9rem;border-radius:999px;font-size:0.73rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;white-space:nowrap; }
+        .btn-ghost:hover { border-color:var(--muted);color:var(--text); }
+        .conn-pill { font-size:0.62rem;background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:0.3rem 0.8rem;border-radius:999px;white-space:nowrap; }
+
+        /* ── TOP MODE SWITCHER ── */
+        .mode-bar {
+            background:var(--surface);
+            border-bottom:1px solid var(--border);
+            padding:0 1.5rem;
+            position:sticky; top:60px; z-index:190;
+        }
+        .mode-inner {
+            max-width:1400px; margin:0 auto;
+            display:flex; gap:0; align-items:stretch;
+        }
+        .mode-tab {
+            padding:0.75rem 1.5rem;
+            font-size:0.8rem; font-weight:600;
+            cursor:pointer; color:var(--muted);
+            border-bottom:2px solid transparent;
+            transition:all 0.2s;
+            display:flex; align-items:center; gap:0.5rem;
+            background:none; border-top:none; border-left:none; border-right:none;
+            font-family:'DM Sans',sans-serif;
+            white-space:nowrap;
+        }
+        .mode-tab:hover { color:var(--text); }
+        .mode-tab.active { color:var(--blue-b); border-bottom-color:var(--blue); }
+        .mode-tab.active-q { color:var(--purple); border-bottom-color:var(--purple); }
+
+        /* ── VIEWS ── */
+        .view { display:none; }
+        .view.active { display:flex; min-height:calc(100vh - 104px); }
+
+        /* ── SIDEBAR ── */
+        aside {
+            width:240px; flex-shrink:0;
+            background:var(--surface);
+            border-right:1px solid var(--border);
+            padding:1.75rem 1rem;
+            position:sticky; top:104px;
+            height:calc(100vh - 104px);
+            overflow-y:auto;
+            scrollbar-width:thin; scrollbar-color:var(--border) transparent;
+        }
+        .sb-label { font-size:0.58rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--dim);padding:0 0.75rem;margin-bottom:0.65rem; }
+        .sb-link {
+            display:flex; align-items:center; gap:0.6rem;
+            padding:0.55rem 0.75rem; border-radius:10px; margin-bottom:2px;
+            cursor:pointer; color:var(--muted); font-size:0.78rem; font-weight:500;
+            transition:all 0.2s; border:1px solid transparent;
+        }
+        .sb-link:hover { background:var(--surface2); color:var(--text); }
+        .sb-link.active { background:var(--blue-g); border-color:var(--border-bright); color:var(--blue-b); }
+        .sb-num { font-family:'IBM Plex Mono',monospace; font-size:0.62rem; color:var(--blue); min-width:18px; }
+        .sb-div { border-top:1px solid var(--border); margin:1rem 0; }
+        .sb-footer { font-size:0.67rem;color:var(--dim);padding:0 0.75rem; }
+        .sb-footer strong { color:var(--muted);display:block;margin-bottom:0.4rem; }
+
+        /* ── MAIN ── */
+        main { flex:1; padding:2.25rem 2rem; max-width:100%; overflow-x:hidden; }
+
+        /* ── HERO ── */
+        .hero { margin-bottom:2.5rem; }
+        .hero h2 { font-size:clamp(1.6rem,3.5vw,2.6rem);font-weight:800;letter-spacing:-0.03em;line-height:1.1;margin-bottom:0.4rem; }
+        .hero p  { color:var(--muted);font-size:0.88rem; }
+        .hero-tags { display:flex;gap:0.6rem;margin-top:1rem;flex-wrap:wrap; }
+        .htag { padding:0.3rem 0.85rem;border-radius:999px;font-size:0.68rem;font-weight:700;display:flex;align-items:center;gap:0.35rem; }
+        .htag-g { background:rgba(16,185,129,0.1);color:var(--emerald);border:1px solid rgba(16,185,129,0.2); }
+        .htag-a { background:rgba(245,158,11,0.1);color:var(--amber);border:1px solid rgba(245,158,11,0.2); }
+
+        /* ── SECTIONS ── */
+        .section { scroll-margin-top:115px; margin-bottom:3.5rem; }
+        .sec-hdr  { display:flex;align-items:baseline;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap; }
+        .sec-num  { background:var(--blue);color:#fff;font-family:'Syne',sans-serif;font-weight:700;font-size:0.82rem;padding:0.28rem 0.85rem;border-radius:999px;white-space:nowrap; }
+        .sec-title { font-size:clamp(1rem,2.5vw,1.6rem);font-weight:700;letter-spacing:-0.02em; }
+
+        /* ── CARDS ── */
+        .card { background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.4rem;transition:border-color 0.2s,transform 0.2s; }
+        .card:hover { border-color:var(--border-bright);transform:translateY(-2px); }
+        .card-title { font-size:0.88rem;font-weight:700;margin-bottom:0.4rem;display:flex;align-items:center;gap:0.5rem; }
+        .card-sub   { font-size:0.73rem;color:var(--muted);margin-bottom:1.1rem; }
+        .grid-2 { display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.1rem; }
+        .grid-3 { display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.1rem; }
+
+        /* ── CODE ── */
+        pre {
+            background:var(--code-bg); border:1px solid var(--border); border-radius:10px;
+            padding:1.1rem 1.2rem; font-size:0.69rem; line-height:1.7; overflow-x:auto;
+            color:#c8d8f0; -webkit-overflow-scrolling:touch; margin:0;
+        }
+        .clabel { font-size:0.63rem;font-family:'IBM Plex Mono',monospace;color:var(--blue-b);margin-bottom:0.4rem;letter-spacing:0.03em; }
+
+        /* ── HIGHLIGHT CARD ── */
+        .hl-card { background:linear-gradient(135deg,#0a1a3a 0%,var(--surface) 100%);border:1px solid var(--border-bright);border-radius:16px;padding:1.75rem;margin-bottom:1.25rem; }
+        .hl-title { font-size:0.95rem;font-weight:700;margin-bottom:1.1rem;color:var(--blue-b);display:flex;align-items:center;gap:0.5rem; }
+
+        /* ── CHECKLIST ── */
+        .cl { list-style:none; }
+        .cl li { display:flex;gap:0.6rem;font-size:0.78rem;padding:0.22rem 0;color:var(--muted); }
+        .cl li i { margin-top:3px;flex-shrink:0;font-size:0.68rem; }
+        .cl li strong,.cl li code { color:var(--text); }
+        .cl li code { background:var(--surface2);padding:1px 6px;border-radius:5px;font-size:0.65rem; }
+        .ci-b { color:var(--blue-b); } .ci-g { color:var(--emerald); } .ci-a { color:var(--amber); } .ci-r { color:var(--red); } .ci-p { color:var(--purple); }
+
+        /* ── DML labels ── */
+        .dl-g { color:var(--emerald);font-size:0.76rem;font-weight:700;margin-bottom:0.45rem; }
+        .dl-a { color:var(--amber);font-size:0.76rem;font-weight:700;margin-bottom:0.45rem; }
+        .dl-r { color:var(--red);font-size:0.76rem;font-weight:700;margin-bottom:0.45rem; }
+
+        /* ── NOTE BOX ── */
+        .note { background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);border-radius:10px;padding:0.7rem 1rem;font-size:0.72rem;color:var(--muted);display:flex;gap:0.6rem;align-items:flex-start;margin-top:0.85rem; }
+        .note i { color:var(--amber);flex-shrink:0;margin-top:2px; }
+        .note strong { color:var(--text); }
+        .info-box { background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:0.85rem 1.1rem;font-size:0.73rem;color:var(--muted);display:flex;gap:0.65rem;align-items:flex-start; }
+        .info-box i { color:var(--amber);flex-shrink:0;margin-top:2px; }
+
+        /* ── QUIZ BANNER (section banner) ── */
+        .quiz-section { background:linear-gradient(135deg,rgba(245,158,11,0.07) 0%,var(--surface) 100%);border:1px solid rgba(245,158,11,0.22);border-radius:16px;padding:1.75rem;scroll-margin-top:115px; }
+        .quiz-item { border-left:3px solid var(--amber);padding:0.65rem 1.1rem;margin-bottom:0.6rem;background:rgba(245,158,11,0.04);border-radius:0 9px 9px 0; }
+        .quiz-item p { font-size:0.8rem;font-weight:600; }
+        .quiz-item small { font-size:0.7rem;color:var(--muted); }
+
+        /* ── STEPS (numbered ol) ── */
+        .steps { counter-reset:st;list-style:none; }
+        .steps li { counter-increment:st;display:flex;gap:0.7rem;font-size:0.78rem;color:var(--muted);margin-bottom:0.75rem; }
+        .steps li::before { content:counter(st);background:var(--surface2);color:var(--blue-b);font-family:'IBM Plex Mono',monospace;font-size:0.62rem;font-weight:700;min-width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;border:1px solid var(--border-bright); }
+        .steps li strong { color:var(--text); }
+
+        /* ── FOOTER ── */
+        .footer { text-align:center;color:var(--dim);font-size:0.7rem;padding:2rem;border-top:1px solid var(--border);margin-top:2rem; }
+
+        /* ══════════════════════════
+           QUIZ SOLUTIONS SIDE
+        ══════════════════════════ */
+        .q-view { flex-direction:column; }
+        .q-view.active { display:flex; }
+        .qtabs-wrap { max-width:1200px;margin:0 auto;padding:1.5rem 1.5rem 0; }
+        .qtabs { display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:1.5rem; }
+        .qtab { padding:0.45rem 1rem;border-radius:999px;font-size:0.73rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all 0.2s;font-family:'DM Sans',sans-serif;white-space:nowrap; }
+        .qtab:hover { border-color:var(--border-bright);color:var(--text); }
+        .qtab.active { background:rgba(167,139,250,0.1);border-color:rgba(167,139,250,0.35);color:var(--purple); }
+        .qpanel { display:none;max-width:1200px;margin:0 auto;padding:0 1.5rem 2rem; }
+        .qpanel.active { display:block; }
+
+        /* Q banner */
+        .qbanner { border-radius:14px;padding:1.1rem 1.4rem;margin-bottom:1.4rem;display:flex;align-items:flex-start;gap:0.9rem; }
+        .qbanner.purple { background:rgba(167,139,250,0.06);border:1px solid rgba(167,139,250,0.2); }
+        .qbanner.blue   { background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.2); }
+        .qbanner.green  { background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2); }
+        .qbanner.amber  { background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2); }
+        .qbanner.red    { background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.2); }
+        .qbanner-icon { font-size:1.1rem;flex-shrink:0;margin-top:2px; }
+        .qbanner h3 { font-size:0.92rem;font-weight:700;margin-bottom:0.25rem; }
+        .qbanner p  { font-size:0.76rem;color:var(--muted);line-height:1.55; }
+
+        /* Accordion steps */
+        .acc { display:flex;flex-direction:column;gap:1rem; }
+        .acc-step { background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:border-color 0.2s; }
+        .acc-step:hover { border-color:var(--border-bright); }
+        .acc-hdr { display:flex;align-items:flex-start;gap:0.9rem;padding:1.1rem 1.3rem;cursor:pointer; }
+        .acc-num { width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:0.68rem;font-weight:700;margin-top:1px; }
+        .an-b { background:rgba(59,130,246,0.12);color:var(--blue-b);border:1px solid rgba(59,130,246,0.3); }
+        .an-g { background:rgba(16,185,129,0.12);color:var(--emerald);border:1px solid rgba(16,185,129,0.3); }
+        .an-a { background:rgba(245,158,11,0.12);color:var(--amber);border:1px solid rgba(245,158,11,0.3); }
+        .an-p { background:rgba(167,139,250,0.12);color:var(--purple);border:1px solid rgba(167,139,250,0.3); }
+        .an-r { background:rgba(248,113,113,0.12);color:var(--red);border:1px solid rgba(248,113,113,0.3); }
+        .acc-info { flex:1; }
+        .acc-title { font-size:0.86rem;font-weight:700;margin-bottom:0.15rem; }
+        .acc-desc  { font-size:0.72rem;color:var(--muted); }
+        .acc-chevron { color:var(--dim);font-size:0.72rem;transition:transform 0.25s;flex-shrink:0;margin-top:7px; }
+        .acc-step.open .acc-chevron { transform:rotate(180deg);color:var(--blue-b); }
+        .acc-body { display:none;border-top:1px solid var(--border);padding:1.1rem 1.3rem;background:rgba(6,10,18,0.6); }
+        .acc-step.open .acc-body { display:block; }
+        .explain { font-size:0.77rem;color:var(--muted);margin-bottom:0.8rem;line-height:1.6; }
+        .explain strong { color:var(--text); }
+        .code-block { margin-bottom:0.9rem; }
+        .cr-steps { counter-reset:crs;list-style:none; }
+        .cr-steps li { counter-increment:crs;display:flex;gap:0.7rem;font-size:0.76rem;color:var(--muted);padding:0.45rem 0;border-bottom:1px solid var(--border); }
+        .cr-steps li:last-child { border-bottom:none; }
+        .cr-steps li::before { content:counter(crs);background:var(--surface2);color:var(--blue-b);font-family:'IBM Plex Mono',monospace;font-size:0.6rem;font-weight:700;min-width:21px;height:21px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;border:1px solid var(--border-bright); }
+        .cr-steps li strong { color:var(--text); }
+        .result-chip { display:inline-flex;align-items:center;gap:0.4rem;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.22);color:var(--emerald);padding:0.28rem 0.75rem;border-radius:999px;font-size:0.68rem;font-weight:700;margin-top:0.7rem; }
+
+        /* ── MOBILE DRAWER ── */
+        .mob-btn { display:none;align-items:center;gap:0.4rem;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.4rem 0.7rem;border-radius:9px;cursor:pointer;font-size:0.9rem; }
+        .mob-overlay { display:none;position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:300; }
+        .mob-drawer { position:fixed;top:0;left:0;width:255px;height:100vh;background:var(--surface);border-right:1px solid var(--border);padding:1.25rem 1rem;z-index:301;overflow-y:auto;transform:translateX(-100%);transition:transform 0.3s cubic-bezier(0.4,0,0.2,1); }
+        .mob-drawer.open { transform:translateX(0); }
+        .mob-close { display:flex;justify-content:flex-end;margin-bottom:1rem; }
+        .mob-close button { background:transparent;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer; }
+
+        /* ── RESPONSIVE ── */
+        @media(max-width:900px) {
+            .view { flex-direction:column; }
+            aside { display:none; }
+            .mob-btn { display:flex; }
+            .mob-overlay { display:block;opacity:0;pointer-events:none;transition:opacity 0.3s; }
+            .mob-overlay.open { opacity:1;pointer-events:all; }
+            main { padding:1.5rem 1rem; }
+        }
+        @media(max-width:600px) {
+            .nav-inner { min-height:auto;padding:0.6rem 0;gap:0.5rem; }
+            .conn-pill { display:none; }
+            .grid-2,.grid-3 { grid-template-columns:1fr; }
+            .hero h2 { font-size:1.5rem; }
+            pre { font-size:0.62rem; }
+            .hl-card { padding:1.1rem; }
+            .mode-tab { padding:0.6rem 1rem;font-size:0.73rem; }
+            .qtabs-wrap,.qpanel { padding-left:1rem;padding-right:1rem; }
+        }
+        @media print {
+            nav,.mode-bar,.mob-btn { display:none !important; }
+            .view,.q-view { display:block !important; }
+            .qpanel { display:block !important; }
+            .acc-body { display:block !important; }
+            pre { font-size:0.58rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- MOBILE OVERLAY + DRAWER (labs sidebar) -->
+<div class="mob-overlay" id="overlay" onclick="closeDrawer()"></div>
+<div class="mob-drawer" id="drawer">
+    <div class="mob-close"><button onclick="closeDrawer()"><i class="fas fa-times"></i></button></div>
+    <div class="sb-label">Labs Navigation</div>
+    <a onclick="goTo('lab1')" class="sb-link active" id="d-lab1"><span class="sb-num">01</span>Lab 1 – Connected Layer</a>
+    <a onclick="goTo('lab2')" class="sb-link" id="d-lab2"><span class="sb-num">02</span>Lab 2 – DML + Bind Vars</a>
+    <a onclick="goTo('lab3')" class="sb-link" id="d-lab3"><span class="sb-num">03</span>Lab 3 – Stored Procedures</a>
+    <a onclick="goTo('lab4')" class="sb-link" id="d-lab4"><span class="sb-num">04</span>Lab 4 – Rental Flow</a>
+    <a onclick="goTo('lab5')" class="sb-link" id="d-lab5"><span class="sb-num">05</span>Lab 5 – Disconnected</a>
+    <a onclick="goTo('lab6')" class="sb-link" id="d-lab6"><span class="sb-num">06</span>Lab 6 – Crystal Reports</a>
+    <div class="sb-div"></div>
+    <a onclick="goTo('quiz-patterns')" class="sb-link" id="d-quiz-patterns"><span class="sb-num" style="color:var(--amber)">★</span>Quiz Patterns</a>
+</div>
+
+<!-- NAV -->
+<nav>
+    <div class="nav-inner">
+        <div class="nav-brand">
+            <button class="mob-btn" id="mob-menu-btn" onclick="openDrawer()"><i class="fas fa-bars"></i></button>
+            <div class="nav-logo">📼</div>
+            <span class="nav-title">ODP.NET Complete Guide</span>
+            <span class="nbadge nbadge-blue">DVD Rental System</span>
+        </div>
+        <div class="nav-actions">
+            <span class="conn-pill"><i class="fas fa-circle" style="color:var(--emerald);font-size:0.45rem;margin-right:4px"></i>Data Source=orcl; User Id=scott; Password=tiger;</span>
+            <button class="btn-amber" onclick="switchMode('labs');document.getElementById('quiz-patterns').scrollIntoView({behavior:'smooth'})">
+                <i class="fas fa-lightbulb"></i> Quiz Patterns
+            </button>
+            <button class="btn-ghost" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+        </div>
+    </div>
+</nav>
+
+<!-- MODE SWITCHER BAR -->
+<div class="mode-bar">
+    <div class="mode-inner">
+        <button class="mode-tab active" id="mtab-labs" onclick="switchMode('labs')">
+            <i class="fas fa-book-open"></i> Labs 1–6 Revision
+        </button>
+        <button class="mode-tab" id="mtab-quiz" onclick="switchMode('quiz')">
+            <i class="fas fa-graduation-cap"></i> Quiz Solutions (Step-by-Step)
+        </button>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     VIEW A: LABS 1–6 REVISION
+═══════════════════════════════════ -->
+<div class="view active" id="view-labs">
+
+    <!-- SIDEBAR (desktop) -->
+    <aside>
+        <div class="sb-label">Labs Navigation</div>
+        <a onclick="goTo('lab1')" class="sb-link active" id="s-lab1"><span class="sb-num">01</span>Lab 1 – Connected Layer</a>
+        <a onclick="goTo('lab2')" class="sb-link" id="s-lab2"><span class="sb-num">02</span>Lab 2 – DML + Bind Variables</a>
+        <a onclick="goTo('lab3')" class="sb-link" id="s-lab3"><span class="sb-num">03</span>Lab 3 – Stored Procedures</a>
+        <a onclick="goTo('lab4')" class="sb-link" id="s-lab4"><span class="sb-num">04</span>Lab 4 – Rental Flow</a>
+        <a onclick="goTo('lab5')" class="sb-link" id="s-lab5"><span class="sb-num">05</span>Lab 5 – Disconnected Layer</a>
+        <a onclick="goTo('lab6')" class="sb-link" id="s-lab6"><span class="sb-num">06</span>Lab 6 – Crystal Reports</a>
+        <div class="sb-div"></div>
+        <a onclick="goTo('quiz-patterns')" class="sb-link" id="s-quiz-patterns"><span class="sb-num" style="color:var(--amber)">★</span>Quiz Patterns</a>
+        <div class="sb-div"></div>
+        <div class="sb-footer">
+            <strong><i class="fas fa-database" style="margin-right:0.4rem"></i>DVD Rental Schema</strong>
+            FilmCategory · FilmTitles · Actors · FilmActors · FilmCopies · Members · Rentals
+            <div style="margin-top:0.85rem;font-size:0.62rem;opacity:0.55">Oracle 11g · ODP.NET · Visual Studio C#</div>
+        </div>
+    </aside>
+
+    <!-- MAIN LABS CONTENT -->
+    <main>
+
+        <!-- HERO -->
+        <div class="hero">
+            <h2>Complete ODP.NET Revision</h2>
+            <p>Every function · Every event · Every line of code you need for the quiz</p>
+            <div class="hero-tags">
+                <span class="htag htag-g"><i class="fas fa-check"></i> Labs 1–6 Fully Covered</span>
+                <span class="htag htag-a"><i class="fas fa-clock"></i> Updated for Spring 2025 Quiz</span>
+            </div>
+        </div>
+
+        <!-- ── LAB 1 ── -->
+        <div class="section" id="lab1">
+            <div class="sec-hdr">
+                <span class="sec-num">01</span>
+                <h2 class="sec-title">Lab 1 – Connected Layer (OracleDataReader)</h2>
+            </div>
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-cube" style="color:var(--blue-b)"></i> Actors Form</div>
+                    <div class="card-sub">ComboBox (ActorID) + txtName + txtGender</div>
+                    <div class="clabel">1. Form_Load – Populate ComboBox</div>
+                    <pre><code>private void Form1_Load(object sender, EventArgs e)
+{
+    using OracleConnection conn = new OracleConnection(connStr);
+    OracleCommand cmd = new OracleCommand(
+        "SELECT ActorID FROM Actors ORDER BY ActorID", conn);
+
+    conn.Open();
+    OracleDataReader dr = cmd.ExecuteReader();
+
+    while (dr.Read())
+        cmbActorID.Items.Add(dr["ActorID"].ToString());
+
+    conn.Close();
+}</code></pre>
+                    <p style="font-size:0.69rem;color:var(--muted);margin-top:0.65rem">Opens connection → Executes SELECT → Reads all ActorIDs into ComboBox</p>
+                    <div class="clabel" style="margin-top:1.1rem">2. cmbActorID_SelectedIndexChanged</div>
+                    <pre><code>private void cmbActorID_SelectedIndexChanged(...)
+{
+    using OracleConnection conn = new OracleConnection(connStr);
+    OracleCommand cmd = new OracleCommand(
+        "SELECT ActorName, gender FROM Actors WHERE ActorID = :id", conn);
+
+    cmd.Parameters.Add(":id", OracleDbType.Int32)
+       .Value = int.Parse(cmbActorID.Text);
+
+    conn.Open();
+    OracleDataReader dr = cmd.ExecuteReader();
+    if (dr.Read())
+    {
+        txtName.Text   = dr["ActorName"].ToString();
+        txtGender.Text = dr["gender"].ToString();
+    }
+    conn.Close();
+}</code></pre>
+                </div>
+                <div class="card">
+                    <div class="card-title" style="margin-bottom:0.9rem">Lab 1 Key Points</div>
+                    <ul class="cl">
+                        <li><i class="fas fa-check-circle ci-g"></i><span><strong>OracleDataReader</strong> – forward-only, read-only stream. Fast.</span></li>
+                        <li><i class="fas fa-check-circle ci-g"></i><span>Always use <code>using</code> for connections – auto-closes on error</span></li>
+                        <li><i class="fas fa-check-circle ci-g"></i><span>Bind variable <code>:id</code> is mandatory – never string-concat</span></li>
+                        <li><i class="fas fa-check-circle ci-g"></i><span><code>Form_Load</code> fires once when the form opens</span></li>
+                        <li><i class="fas fa-check-circle ci-g"></i><span><code>dr.Read()</code> returns true while rows remain</span></li>
+                        <li><i class="fas fa-check-circle ci-g"></i><span>Access columns: <code>dr["ColumnName"].ToString()</code></span></li>
+                        <li><i class="fas fa-info-circle ci-a"></i><span>Use <code>cmd.ExecuteReader()</code> for SELECT queries</span></li>
+                        <li><i class="fas fa-info-circle ci-a"></i><span>Use <code>cmd.ExecuteNonQuery()</code> for INSERT/UPDATE/DELETE</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── LAB 2 ── -->
+        <div class="section" id="lab2">
+            <div class="sec-hdr">
+                <span class="sec-num">02</span>
+                <h2 class="sec-title">Lab 2 – DML Statements + Bind Variables</h2>
+            </div>
+            <div class="card">
+                <div class="card-title" style="margin-bottom:1.1rem">Same Actors Form + 3 Buttons (Insert / Update / Delete)</div>
+                <div class="grid-3">
+                    <div>
+                        <div class="dl-g">Insert Button</div>
+                        <pre><code>OracleCommand cmd = new OracleCommand(
+  "INSERT INTO Actors 
+   (ActorID, ActorName, gender) 
+   VALUES (:id, :name, :gender)", conn);
+
+cmd.Parameters.Add(":id", OracleDbType.Int32)
+   .Value = int.Parse(txtID.Text);
+cmd.Parameters.Add(":name", OracleDbType.Varchar2)
+   .Value = txtName.Text;
+cmd.Parameters.Add(":gender", OracleDbType.Varchar2)
+   .Value = txtGender.Text;
+
+cmd.ExecuteNonQuery();
+MessageBox.Show("Inserted!");</code></pre>
+                    </div>
+                    <div>
+                        <div class="dl-a">Update Button</div>
+                        <pre><code>OracleCommand cmd = new OracleCommand(
+  "UPDATE Actors 
+   SET ActorName = :name, 
+       gender    = :gender 
+   WHERE ActorID = :id", conn);
+
+cmd.Parameters.Add(":name", OracleDbType.Varchar2)
+   .Value = txtName.Text;
+cmd.Parameters.Add(":gender", OracleDbType.Varchar2)
+   .Value = txtGender.Text;
+cmd.Parameters.Add(":id", OracleDbType.Int32)
+   .Value = int.Parse(txtID.Text);
+
+cmd.ExecuteNonQuery();
+MessageBox.Show("Updated!");</code></pre>
+                    </div>
+                    <div>
+                        <div class="dl-r">Delete Button</div>
+                        <pre><code>OracleCommand cmd = new OracleCommand(
+  "DELETE FROM Actors 
+   WHERE ActorID = :id", conn);
+
+cmd.Parameters.Add(":id", OracleDbType.Int32)
+   .Value = int.Parse(txtID.Text);
+
+cmd.ExecuteNonQuery();
+MessageBox.Show("Deleted!");</code></pre>
+                    </div>
+                </div>
+                <div class="note" style="margin-top:0.9rem">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>All DML must use <strong>bind variables</strong> (:id, :name, :gender). Never use string concatenation — it fails in the exam and is a security risk.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── LAB 3 / 4 ── -->
+        <div class="section" id="lab3">
+            <div class="sec-hdr">
+                <span class="sec-num">03/04</span>
+                <h2 class="sec-title">Lab 3 &amp; 4 – Stored Procedures (Rental Form)</h2>
+            </div>
+            <div class="hl-card">
+                <div class="hl-title"><i class="fas fa-star" style="color:var(--amber)"></i> Most Important Function: btnRent_Click</div>
+                <pre><code>private void btnRent_Click(object sender, EventArgs e)
+{
+    using OracleConnection conn = new OracleConnection(connStr);
+    conn.Open();
+
+    // STEP 1 — Get the latest RentID via stored procedure GetRentID
+    OracleCommand cmdGet = new OracleCommand("GetRentID", conn);
+    cmdGet.CommandType = CommandType.StoredProcedure;
+    OracleParameter pRentID = new OracleParameter("p_RentID", OracleDbType.Int32);
+    pRentID.Direction = ParameterDirection.Output;
+    cmdGet.Parameters.Add(pRentID);
+    cmdGet.ExecuteNonQuery();
+    int newRentID = Convert.ToInt32(pRentID.Value) + 1;
+
+    // STEP 2 — Insert rental record via stored procedure Insert_Rental
+    OracleCommand cmdInsert = new OracleCommand("Insert_Rental", conn);
+    cmdInsert.CommandType = CommandType.StoredProcedure;
+    cmdInsert.Parameters.Add("p_RentID",      OracleDbType.Int32).Value = newRentID;
+    cmdInsert.Parameters.Add("p_MemberID",    OracleDbType.Int32).Value = int.Parse(txtMemberID.Text);
+    cmdInsert.Parameters.Add("p_CopyID",      OracleDbType.Int32).Value = int.Parse(cmbCopyID.Text);
+    cmdInsert.Parameters.Add("p_DateRented",  OracleDbType.Date).Value  = DateTime.Now;
+    cmdInsert.Parameters.Add("p_DateDueBack", OracleDbType.Date).Value  = DateTime.Now.AddDays(3);
+    cmdInsert.Parameters.Add("p_RentalCost",  OracleDbType.Int32).Value = int.Parse(txtRentalCost.Text);
+    cmdInsert.ExecuteNonQuery();
+
+    // STEP 3 — Mark copy as rented (direct SQL)
+    OracleCommand cmdUpdate = new OracleCommand(
+        "UPDATE FilmCopies SET CurrentlyRented = 'Y' WHERE CopyID = :cid", conn);
+    cmdUpdate.Parameters.Add(":cid", OracleDbType.Int32).Value = int.Parse(cmbCopyID.Text);
+    cmdUpdate.ExecuteNonQuery();
+
+    MessageBox.Show("Rental Info stored successfully");
+}</code></pre>
+            </div>
+            <div class="grid-2" id="lab4">
+                <div class="card">
+                    <div class="card-title">btnShowAvailableCopies_Click (Lab 4)</div>
+                    <div class="card-sub">Loads only <strong>CurrentlyRented = 'N'</strong> copies for the selected film</div>
+                    <pre><code>SELECT fc.CopyID
+FROM FilmCopies fc
+JOIN FilmTitles ft ON fc.FilmID = ft.FilmID
+WHERE ft.FilmTitle       = :title
+  AND fc.CurrentlyRented = 'N'</code></pre>
+                </div>
+                <div class="card">
+                    <div class="card-title">Stored Procedure Key Rules</div>
+                    <ul class="cl" style="margin-top:0.5rem">
+                        <li><i class="fas fa-calendar ci-b"></i><span><strong>DateRented</strong> = <code>DateTime.Now</code></span></li>
+                        <li><i class="fas fa-calendar-plus ci-b"></i><span><strong>DateDueBack</strong> = <code>DateTime.Now.AddDays(3)</code></span></li>
+                        <li><i class="fas fa-info-circle ci-a"></i><span><code>CommandType.StoredProcedure</code> is required for all procs</span></li>
+                        <li><i class="fas fa-info-circle ci-a"></i><span><code>ParameterDirection.Output</code> for OUT parameters</span></li>
+                        <li><i class="fas fa-info-circle ci-a"></i><span><code>Convert.ToInt32(pRentID.Value) + 1</code> to get next ID</span></li>
+                        <li><i class="fas fa-info-circle ci-g"></i><span>Stored procedure name replaces the SQL string in OracleCommand</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── LAB 5 ── -->
+        <div class="section" id="lab5">
+            <div class="sec-hdr">
+                <span class="sec-num">05</span>
+                <h2 class="sec-title">Lab 5 – Disconnected Layer (DataAdapter + DataSet)</h2>
+            </div>
+            <div class="card" style="margin-bottom:1.1rem">
+                <div class="card-title" style="color:var(--emerald)">
+                    <i class="fas fa-trophy" style="color:var(--amber)"></i> Exact Quiz Pattern (Disconnected Mode)
+                </div>
+                <div class="card-sub">Display all films in a specific category — TextBox + Button + DataGridView</div>
+                <pre><code>private void btnDisplay_Click(object sender, EventArgs e)
+{
+    string sql = @"SELECT ft.FilmID, ft.FilmTitle, ft.ReleaseDate,
+                          ft.FilmDuration, fc.CategoryName
+                   FROM FilmTitles ft
+                   JOIN FilmCategory fc ON ft.FilmCategoryID = fc.CategoryID
+                   WHERE fc.CategoryName = :name";
+
+    OracleDataAdapter adapter = new OracleDataAdapter(sql, connStr);
+    adapter.SelectCommand.Parameters.Add(":name", OracleDbType.Varchar2)
+                                     .Value = txtCategory.Text;
+
+    DataSet ds = new DataSet();
+    adapter.Fill(ds, "Films");              // "Films" = name of table inside DataSet
+
+    dataGridView1.DataSource = ds.Tables["Films"];
+}</code></pre>
+            </div>
+            <div class="info-box">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <strong style="color:var(--text)">No conn.Open() needed</strong> — The DataAdapter manages the connection automatically during <code>adapter.Fill()</code>.<br>
+                    <span style="margin-top:0.2rem;display:block"><strong style="color:var(--text)">OracleCommandBuilder</strong> is used only if you need to push DataSet changes back to DB (rarely asked).</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── LAB 6 ── -->
+        <div class="section" id="lab6">
+            <div class="sec-hdr">
+                <span class="sec-num">06</span>
+                <h2 class="sec-title">Lab 6 – Crystal Reports</h2>
+            </div>
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-title">Pattern A – Rentals by MemberID + Date</div>
+                    <div class="card-sub" style="color:var(--amber)">⭐ Appeared in previous quiz</div>
+                    <ol class="steps">
+                        <li>Create Crystal Report on <strong>Rentals</strong> table</li>
+                        <li>Add 2 parameters: <code>member_id_parameter</code> (String) and <code>rental_date_parameter</code> (DateTime)</li>
+                        <li>Record Selection Formula:
+                            <pre style="margin-top:0.5rem;color:#86efac"><code>{RENTALS.MEMBERID} = {?member_id_parameter}
+AND {RENTALS.DATERENTED} = {?rental_date_parameter}</code></pre>
+                        </li>
+                        <li>C# code to load the report:
+                            <pre style="margin-top:0.5rem"><code>CrystalReport1 cr = new CrystalReport1();
+cr.SetParameterValue(0, textBoxMember.Text);
+cr.SetParameterValue(1,
+    Convert.ToDateTime(textBoxDate.Text));
+crystalReportViewer1.ReportSource = cr;</code></pre>
+                        </li>
+                    </ol>
+                </div>
+                <div class="card">
+                    <div class="card-title">Pattern B – Films by Category + Grouping + Formula</div>
+                    <ul class="cl" style="margin:0.75rem 0 1.1rem">
+                        <li><i class="fas fa-link ci-b"></i><span>Join <strong>FilmCategory</strong> + <strong>FilmTitles</strong> in report data source</span></li>
+                        <li><i class="fas fa-layer-group ci-b"></i><span>Group by <strong>CategoryName</strong> via Report → Group Expert</span></li>
+                        <li><i class="fas fa-calculator ci-a"></i><span>Formula field: <code>CurrentDate - {FILMTITLES.RELEASEDATE}</code></span></li>
+                        <li><i class="fas fa-hashtag ci-g"></i><span>Summary: Count of FilmTitle per group → in Group Footer</span></li>
+                    </ul>
+                    <div class="clabel">C# Form (no parameter version)</div>
+                    <pre><code>private void Form1_Load(object sender, EventArgs e)
+{
+    CrystalReport1 cr = new CrystalReport1();
+    crystalReportViewer1.ReportSource = cr;
+}</code></pre>
+                    <div class="clabel" style="margin-top:0.75rem">C# Form (with category parameter)</div>
+                    <pre><code>CrystalReport1 cr = new CrystalReport1();
+cr.SetParameterValue(0, txtCategory.Text);
+crystalReportViewer1.ReportSource = cr;</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── QUIZ PATTERNS ── -->
+        <div class="quiz-section" id="quiz-patterns">
+            <h2 class="syne" style="font-size:1.3rem;font-weight:700;margin-bottom:1.3rem;display:flex;align-items:center;gap:0.7rem">
+                <i class="fas fa-lightbulb" style="color:var(--amber)"></i> Previous Quiz Patterns
+            </h2>
+            <div class="quiz-item">
+                <p>1. Disconnected – Doctor &amp; Specialty (2 tables joined by specialty number)</p>
+                <small>TextBox (specialty name) → Button → DataGridView shows DoctorID, DoctorName, Phone</small>
+            </div>
+            <div class="quiz-item">
+                <p>2. Crystal Report – Rentals by MemberID + Rental Date</p>
+                <small>Pattern A above – 2 parameters + Record Selection Formula</small>
+            </div>
+            <div class="quiz-item">
+                <p>3. Entity Framework – ComboBox populated by typing in TextBox (LIKE / Contains)</p>
+                <small>TextChanged event → LINQ .Contains() → fill ComboBox dynamically</small>
+            </div>
+            <div class="quiz-item">
+                <p>4. Crystal Report – FilmCategory + FilmTitles with Grouping + Formula (days since release)</p>
+                <small>Pattern B above – Group by Category, Formula = CurrentDate − ReleaseDate</small>
+            </div>
+            <div class="quiz-item" style="margin-bottom:0">
+                <p>5. Delete Salesman by ID (Entity Framework)</p>
+                <small>Find entity → context.Remove() → context.SaveChanges()</small>
+            </div>
+            <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid rgba(245,158,11,0.2);font-size:0.75rem;color:var(--muted)">
+                <i class="fas fa-arrow-right" style="color:var(--purple);margin-right:0.4rem"></i>
+                Switch to <strong style="color:var(--purple);cursor:pointer" onclick="switchMode('quiz')">Quiz Solutions tab</strong> for full step-by-step code for every question above.
+            </div>
+        </div>
+
+        <div class="footer">Made for your quiz · ODP.NET + Oracle 11g + Visual Studio C# · Spring 2025</div>
+    </main>
+</div><!-- end view-labs -->
+
+
+<!-- ═══════════════════════════════════
+     VIEW B: QUIZ SOLUTIONS
+═══════════════════════════════════ -->
+<div class="view q-view" id="view-quiz">
+    <div style="width:100%">
+
+    <!-- QUIZ HERO -->
+    <div style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem 0">
+        <h2 class="syne" style="font-size:clamp(1.5rem,3.5vw,2.4rem);font-weight:800;letter-spacing:-0.03em;line-height:1.1;margin-bottom:0.4rem">Previous Quiz Solutions</h2>
+        <p style="color:var(--muted);font-size:0.88rem">Every question solved from scratch — form design → SQL → complete C# code</p>
+        <div style="display:flex;gap:0.6rem;margin-top:0.9rem;flex-wrap:wrap">
+            <span class="htag" style="background:rgba(167,139,250,0.1);color:var(--purple);border:1px solid rgba(167,139,250,0.2)"><i class="fas fa-graduation-cap"></i> 5 Questions</span>
+            <span class="htag htag-g"><i class="fas fa-check"></i> Full C# Code</span>
+            <span class="htag htag-a"><i class="fas fa-layer-group"></i> Connected · Disconnected · Crystal Reports · EF</span>
+        </div>
+    </div>
+
+    <!-- QUIZ TABS -->
+    <div class="qtabs-wrap">
+        <div class="qtabs">
+            <button class="qtab active" onclick="showQ(0)">Q1 – Disconnected (Doctor)</button>
+            <button class="qtab" onclick="showQ(1)">Q2 – Crystal (Rentals)</button>
+            <button class="qtab" onclick="showQ(2)">Q3 – EF (LIKE Search)</button>
+            <button class="qtab" onclick="showQ(3)">Q4 – Crystal (Films+Groups)</button>
+            <button class="qtab" onclick="showQ(4)">Q5 – EF Delete Salesman</button>
+        </div>
+    </div>
+
+    <!-- ── Q1 ── -->
+    <div class="qpanel active" id="q0">
+        <div class="qbanner purple">
+            <span class="qbanner-icon">🔌</span>
+            <div><h3>Q1 — Disconnected Layer: Doctor &amp; Specialty</h3>
+            <p>User types a specialty name → clicks Button → DataGridView shows DoctorID, DoctorName, Phone from that specialty. Joins two tables via DataAdapter + DataSet.</p></div>
+        </div>
+        <div class="acc">
+
+            <div class="acc-step open">
+                <div class="acc-hdr" onclick="toggleAcc(this)">
+                    <div class="acc-num an-b">01</div>
+                    <div class="acc-info"><div class="acc-title">Design the Windows Form</div><div class="acc-desc">Place controls on Form1</div></div>
+                    <i class="fas fa-chevron-down acc-chevron"></i>
+                </div>
+                <div class="acc-body">
+                    <ul class="cl">
+                        <li><i class="fas fa-square ci-b"></i><span><strong>Label</strong> — text: "Specialty Name:"</span></li>
+                        <li><i class="fas fa-square ci-b"></i><span><strong>TextBox</strong> — Name: <code>txtSpecialty</code></span></li>
+                        <li><i class="fas fa-square ci-b"></i><span><strong>Button</strong> — Name: <code>btnDisplay</code>, Text: "Display Doctors"</span></li>
+                        <li><i class="fas fa-square ci-b"></i><span><strong>DataGridView</strong> — Name: <code>dataGridView1</code></span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="acc-step open">
+                <div class="acc-hdr" onclick="toggleAcc(this)">
+                    <div class="acc-num an-b">02</div>
+                    <div class="acc-info"><div class="acc-title">Add connection string + using directives</div><div class="acc-desc">Top of Form1.cs</div></div>
+                    <i class="fas fa-chevron-down acc-chevron"></i>
+                </div>
+                <div class="acc-body">
+                    <div class="code-block">
+                        <div class="clabel">Form1.cs — top</div>
+                        <pre><code>using System;
+using System.Data;
+using System.Windows.Forms;
+using Oracle.DataAccess.Client;   // ODP.NET namespace
+
+public partial class Form1 : Form
+{
+    string connStr = "Data Source=orcl; User Id=scott; Password=tiger;";
+
+    public Form1() { InitializeComponent(); }
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="acc-step open">
+                <div class="acc-hdr" onclick="toggleAcc(this)">
+                    <div class="acc-num an-g">03</div>
+                    <div class="acc-info"><div class="acc-title">Write the JOIN SQL query</div><div class="acc-desc">Doctors + Specialties on SpecialtyID</div></div>
+                    <i class="fas fa-chevron-down acc-chevron"></i>
+                </div>
+                <div class="acc-body">
+                    <p class="explain">We join <strong>Doctors</strong> to <strong>Specialties</strong> using their shared key <code>SpecialtyID</code>, filtering by the name the user typed.</p>
+                    <pre><code>SELECT d.DoctorID,
+       d.DoctorName,
+       d.Phone
+FROM Doctors d
+JOIN Specialties s ON d.SpecialtyID = s.SpecialtyID
+WHERE s.SpecialtyName = :specName</code></pre>
+                    <ul class="cl" style="margin-top:0.65rem">
+                        <li><i class="fas fa-check-circle ci-g"></i><span><code>JOIN ... ON</code> links the two tables by the shared key</span></li>
+                        <li><i class="fas fa-check-circle ci-g"></i><span><code>:specName</code> is the bind variable — filled from the TextBox</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="acc-step open">
+                <div class="acc-hdr" onclick="toggleAcc(this)">
+                    <div class="acc-num an-g">04</div>
+                    <div class="acc-info"><div class="acc-title">Write btnDisplay_Click — complete answer</div><div class="acc-desc">OracleDataAdapter + DataSet → DataGridView</div></div>
+                    <i class="fas fa-chevron-down acc-chevron"></i>
+                </div>
+                <div class="acc-body">
+                    <div class="code-block">
+                        <pre><code>private void btnDisplay_Click(object sender, EventArgs e)
+{
+    string sql = @"SELECT d.DoctorID,
+                          d.DoctorName,
+                          d.Phone
+                   FROM Doctors d
+                   JOIN Specialties s ON d.SpecialtyID = s.SpecialtyID
+                   WHERE s.SpecialtyName = :specName";
+
+    // DataAdapter — connection string passed directly
+    OracleDataAdapter adapter = new OracleDataAdapter(sql, connStr);
+
+    // Add the bind variable value from the TextBox
+    adapter.SelectCommand.Parameters.Add(":specName", OracleDbType.Varchar2)
+                                     .Value = txtSpecialty.Text;
+
+    // Create DataSet and fill it (NO conn.Open() needed!)
+    DataSet ds = new DataSet();
+    adapter.Fill(ds, "Doctors");   // "Doctors" = internal table name
+
+    // Bind to DataGridView
+    dataGridView1.DataSource = ds.Tables["Doctors"];
+}</code></pre>
+                    </div>
+                    <div class="note"><i class="fas fa-lightbulb"></i><div><strong>Key rule:</strong> With disconnected layer you NEVER call <code>conn.Open()</code> — the DataAdapter does it automatically inside <code>Fill()</code>.</div></div>
+                    <div class="result-chip"><i class="fas fa-check"></i> Complete answer for Q1</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ── Q2 ── -->
+    <div class="qpanel" id="q1">
+        <div class="qbanner blue">
+            <span class="qbanner-icon">💎</span>
+            <div><h3>Q2 — Crystal Report: Rentals by MemberID + Rental Date</h3>
+            <p>Create a Crystal Report on Rentals table. User enters a MemberID and a Date → report shows matching records. Uses 2 Crystal Report parameters + Record Selection Formula.</p></div>
+        </div>
+        <div class="acc">
+
+            <div class="acc-step open">
+                <div class="acc-hdr" onclick="toggleAcc(this)">
+                    <div class="acc-num an-b">01</div>
+                    <div class="acc-info"><div class="acc-title">Create the Crystal Report file</div><div class="acc-desc">Project → Add New Item → Crystal Report</div></div>
+                    <i class="fas fa-chevron-down acc-chevron"></i>
+                </div>
+                <div class="acc-body">
+                    <ol class="cr-steps">
+                        <li>Solution Explorer → right-click project → <strong>Add → New Item → Crystal Report</strong></li>
+                        <li>Name it <strong>CrystalReport1.rpt</strong> → click Add</li>
+                        <li>Choose <strong>"Using the Report Wizard"</strong> → Standard → OK</li>
+                        <li>Data Source → OLE DB (ADO) → connect Oracle → select <strong>RENTALS</strong> table</li>
+                        <li>Move needed columns to "Fields to Display" → Finish</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="acc-step open">
+                <div class="acc-hdr" onclick="toggleAcc(this)">
+                    <div class="acc-num an-b">02</div>
+                    <div class="acc-info"><div class="acc-title">Add 2 Parameter Fields to the report</div><div class="acc-desc">Field Explorer → Parameter Fields → New</div></div>
+                    <i class="fas fa-chevron-down acc-chevron"></i>
+                </div>
+                <div class="acc-body">
+                    <ul class="cl">
+                        <li><i class="fas fa-arrow-right ci-b"></i><span>Right-click <strong>Parameter Fields</strong> in Field Explorer → New</span></li>
+                        <li><i class="fas fa-cube ci-b"></i><span>Parameter 1 — Name: <code>member_id_parameter</code>, Type: <strong>String</strong></span></li>
+                        <li><i class="fas fa-cube ci-b"></i><span>Parameter 2 — Name: <code>rental_date_parameter</code>, Type: <strong>DateTime</strong></span></li>
+                    </ul>
+                    <div class="note"><i class="fas fa-exclamation-triangle"></i><div>Crystal Report adds <strong>?</strong> before parameter names automatically → they become <code>{?member_id_parameter}</code> in formulas.</div></div>
+                </div>
+            </div>
+
+            <div class="acc-step open">
+                <div class="acc-hdr" onclick="toggleAcc(this)">
+                    <div class="acc-num an-a">03</div>
+                    <div class="acc-info"><div class="acc-title">Write the Record Selection Formula</div><div class="acc-desc">Report menu → Selection Formulas → Record</div></div>
+                    <i class="fas fa-chevron-down acc-chevron"></i>
+                </div>
+                <div class="acc-body">
+                    <div class="code-block">
+                        <div class="clabel">Crystal Report — Record Selection Formula</div>
+                        <pre style="color:#86efac"><code>{RENTALS.MEMBERID} = {?member_id_parameter}
+AND
+{RENTALS.DATERENTED} = {?rental_date_parameter}</code></pre>
+                    </div>
+                    <ul class="cl" style="margin-top:0.65rem">
+                        <li><i class="fas fa-info-circle ci-b"></i><span><code>{TABLE.COLUMN}</code> syntax — always UPPERCASE in Crystal</span></li>
+                        <li><i class="fas fa-info-circle ci-b"></i><span><code>{?paramName}</code> — the <code>?</code> prefix means "parameter field"</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="acc-step open">
+                <div class="acc-hdr" onclick="toggleAcc(this)">
+                    <div class="acc-num an-g">04</div>
+                    <div class="acc-info"><div class="acc-title">C# Form — btnGenerate_Click (complete answer)</div><div class="acc-desc">Pass parameters → set ReportSource</div></div>
+                    <i class="fas fa-chevron-down acc-chevron"></i>
+                </div>
+                <div class="acc-body">
+                    <p class="explain">Add a <strong>TextBox</strong> (<code>textBoxMember</code>), a <strong>TextBox</strong> (<code>textBoxDate</code>), a <strong>Button</strong> (<code>btnGenerate</code>), and a <strong>CrystalReportViewer</strong> (<code>crystalReportViewer1</code>) to the form.</p>
+                    <div class="code-block">
+                        <pre><code>private void btnGenerate_Click(object sender, EventArgs e)
+{
+    // 1. Create instance of the Crystal Report
+    CrystalReport1 cr = new CrystalReport1();
+
+    // 2. Pass parameter values (index = order they were created)
+    cr.SetParameterValue(0, textBoxMember.Text);
+    cr.SetParameterValue(1, Convert.ToDateTime(textBoxDate.Text));
+
+    // 3. Show the report
+    crystalReportViewer1.ReportSource = cr;
+}</code></pre>
+                    </div>
+                    <ul class="cl" style="margin-top:0.65rem">
+                        <li><i class="fas fa-check-circle ci-g"></i><span>Index 0 = first parameter created in report designer</span></li>
+                        <li><i class="fas fa-check-circle ci-g"></i><span><code>Convert.ToDateTime()</code> converts the text to a DateTime for the date param</span></li>
+                    </ul>
+                    <div class="result-chip"><i class="fas fa-check"></i> Complete answer for Q2</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ── Q3 ── -->
+    <div class="qpanel" id="q2">
+        <div class="qbanner green">
+            <span class="qbanner-icon">🔍</span>
+            <div><h3>Q3 — Entity Framework: ComboBox Populated by Typing (LIKE Query)</h3>
+            <p>As the user types in a TextBox, a ComboBox below it live-filters and shows matching names. Uses LINQ <code>Contains()</code> which maps to SQL <code>LIKE '%text%'</code>.</p></div>
+        </div>
+        <div class="acc">
+
+            <div class="acc-step open">
+                <div class="acc-hdr" onclick="toggleAcc(this)">
+                    <div class="acc-num an-b">01</div>
+                    <div class="acc-info"><div class="acc-title">Add Entity Framework to project</div><div class="acc-desc">NuGet + ADO.NET Entity Data Model</div></div>
+                    <i class="fas fa-chevron-down acc-chevron"></i>
+                </div>
+                <div class="acc-body">
+                    <ol class="cr-steps">
+                        <li>Tools → NuGet Package Manager → Package Manager Console → <code>Install-Package EntityFramework</code></li>
+                        <li>Project → Add → New Item → <strong>ADO.NET Entity Data Model</strong></li>
+                        <li>Choose "EF Designer from database" → connect Oracle → select needed table (e.g. <strong>Actors</strong>)</li>
+                        <li>This auto-generates <code>DBEntities</code> context + model classes</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="acc-step open">
+                <div class="acc-hdr" onclick="toggleAcc(this)">
+                    <div class="acc-num an-b">02</div>
+                    <div class="acc-info"><div class="acc-title">Design the Form controls</div><div class="acc-desc">TextBox with TextChanged event + ComboBox</div></div>
+                    <i class="fas fa-chevron-down acc-chevron"></i>
+                </div>
+                <div class="acc-body">
+                    <ul class="cl">
+                        <li><i class="fas fa-square ci-b"></i><span><strong>TextBox</strong> — Name: <code>txtSearch</code> — wire the <strong>TextChanged</strong> event (not Click!)</span></li>
+                        <li><i class="fas fa-square ci-b"></i><span><strong>ComboBox</strong> — Name: <code>cmbResults</code></span></li>
+                    </ul>
+                    <div class="note"><i class="fas fa-info-circle"></i><div>Use <strong>TextChanged</strong> event — it fires on every keystroke, giving live search.</div></div>
+                </div>
+            </div>
+
+            <div class="acc-step open">
+                <div class="acc-hdr" onclick="toggleAcc(this)">
+                    <div class="acc-num an-g">03</div>
+                    <div class="acc-info"><div class="acc-title">Write txtSearch_TextChanged — complete answer</div><div class="acc-desc">LINQ Contains() = SQL LIKE '%text%'</div></div>
+                    <i class="fas fa-chevron-down acc-chevron"></i>
+                </div>
+                <div class="acc-body">
+                    <div class="code-block">
+                        <pre><code>private void txtSearch_TextChanged(object sender, EventArgs e)
+{
+    // 1. Create EF context
+    DBEntities db = new DBEntities();
+
+    string searchText = txtSearch.Text;
+
+    // 2. LINQ query — Contains() generates SQL LIKE '%searchText%'
+    var results = db.Actors
+                    .Where(a => a.ActorName.Contains(searchText))
+                    .Select(a => a.ActorName)
+                    .ToList();
+
+    // 3. Clear ComboBox and fill with new results
+    cmbResults.Items.Clear();
+    foreach (var name in results)
+        cmbResults.Items.Add(name);
+
+    // 4. Auto-open dropdown so user sees results
+    if (cmbResults.Items.Count > 0)
+        cmbResults.DroppedDown = true;
+}</code></pre>
+                    </div>
+                    <ul class="cl" style="margin-top:0.65rem">
+                        <li><i class="fas fa-check-circle ci-g"></i><span><code>.Contains()</code> → SQL <code>LIKE '%text%'</code> (match anywhere)</span></li>
+                        <li><i class="fas fa-check-circle ci-g"></i><span><code>.StartsWith()</code> → SQL <code>LIKE 'text%'</code> (match from start)</span></li>
+                        <li><i class="fas fa-exclamation-triangle ci-a"></i><span>Always call <code>cmbResults.Items.Clear()</code> first — results stack otherwise</span></li>
+                    </ul>
+                    <div class="result-chip"><i class="fas fa-check"></i> Complete answer for Q3</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ── Q4 ── -->
+    <div class="qpanel" id="q3">
+        <div class="qbanner amber">
+            <span class="qbanner-icon">📊</span>
+            <div><h3>Q4 — Crystal Report: FilmCategory + FilmTitles with Grouping + Formula</h3>
+            <p>Report joins FilmCategory and FilmTitles. Groups by category name, adds a formula field for days since release, and shows count per group in the Group Footer.</p></div>
+        </div>
+        <div class="acc">
+
+            <div class="acc-step open">
+                <div class="acc-hdr" onclick="toggleAcc(this)">
+                    <div class="acc-num an-b">01</div>
+                    <div class="acc-info"><div class="acc-title">Create Crystal Report with joined tables</div><div class="acc-desc">FilmCategory + FilmTitles linked by CategoryID</div></div>
+                    <i class="fas fa-chevron-down acc-chevron"></i>
+                </div>
+                <div class="acc-body">
+                    <ol class="cr-steps">
+                        <li>Add New Item → Crystal Report → Using Report Wizard → Standard</li>
+                        <li>Add both <strong>FILMCATEGORY</strong> and <strong>FILMTITLES</strong> tables to data source</li>
+                        <li>Define the link: <strong>FILMCATEGORY.CATEGORYID → FILMTITLES.FILMCATEGORYID</strong></li>
+                        <li>Add fields: <code>CategoryName</code>, <code>FilmTitle</code>, <code>ReleaseDate</code>, <code>FilmDuration</code></li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="acc-step open">
+                <div class="acc-hdr" onclick="toggleAcc(this)">
+                    <div class="acc-num an-a">02</div>
+                    <div class="acc-info"><div class="acc-title">Add Grouping by CategoryName</div><div class="acc-desc">Report → Group Expert</div></div>
+                    <i class="fas fa-chevron-down acc-chevron"></i>
+                </div>
+                <div class="acc-body">
+                    <ol class="cr-steps">
+                        <li>Report menu → <strong>Group Expert</strong></li>
+                        <li>Move <strong>FILMCATEGORY.CATEGORYNAME</strong> to the "Group By" list → OK</li>
+                        <li>Report now has Group Header and Group Footer sections</li>
+                        <li>Place <code>CategoryName</code> field in the <strong>Group Header</strong></li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="acc-step open">
+                <div class="acc-hdr" onclick="toggleAcc(this)">
+                    <div class="acc-num an-a">03</div>
+                    <div class="acc-info"><div class="acc-title">Create Formula Field: Days Since Release</div><div class="acc-desc">Field Explorer → Formula Fields → New</div></div>
+                    <i class="fas fa-chevron-down acc-chevron"></i>
+                </div>
+                <div class="acc-body">
+                    <ol class="cr-steps">
+                        <li>Field Explorer → right-click <strong>Formula Fields</strong> → New</li>
+                        <li>Name it: <code>DaysSinceRelease</code></li>
+                        <li>Formula editor: type <code>CurrentDate - {FILMTITLES.RELEASEDATE}</code></li>
+                        <li>Save and Close → drag <code>@DaysSinceRelease</code> to the <strong>Details</strong> section</li>
+                    </ol>
+                    <div class="code-block" style="margin-top:0.75rem">
+                        <div class="clabel">Crystal Report Formula</div>
+                        <pre style="color:#86efac"><code>CurrentDate - {FILMTITLES.RELEASEDATE}</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="acc-step open">
+                <div class="acc-hdr" onclick="toggleAcc(this)">
+                    <div class="acc-num an-a">04</div>
+                    <div class="acc-info"><div class="acc-title">Add Count Summary in Group Footer</div><div class="acc-desc">Count films per category</div></div>
+                    <i class="fas fa-chevron-down acc-chevron"></i>
+                </div>
+                <div class="acc-body">
+                    <ol class="cr-steps">
+                        <li>Right-click the <code>FilmTitle</code> field in Details → <strong>Insert → Summary</strong></li>
+                        <li>Summary type: <strong>Count</strong></li>
+                        <li>Summary location: <strong>Group #1 (CategoryName) Footer</strong></li>
+                        <li>A count of films per category now appears in each Group Footer</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="acc-step open">
+                <div class="acc-hdr" onclick="toggleAcc(this)">
+                    <div class="acc-num an-g">05</div>
+                    <div class="acc-info"><div class="acc-title">C# Form code — complete answer</div><div class="acc-desc">Load report in viewer (with or without parameter)</div></div>
+                    <i class="fas fa-chevron-down acc-chevron"></i>
+                </div>
+                <div class="acc-body">
+                    <div class="code-block">
+                        <div class="clabel">With category parameter</div>
+                        <pre><code>private void btnGenerate_Click(object sender, EventArgs e)
+{
+    CrystalReport1 cr = new CrystalReport1();
+    cr.SetParameterValue(0, txtCategory.Text);
+    crystalReportViewer1.ReportSource = cr;
+}</code></pre>
+                    </div>
+                    <div class="code-block" style="margin-top:0.75rem">
+                        <div class="clabel">Without parameter (show all categories)</div>
+                        <pre><code>private void Form1_Load(object sender, EventArgs e)
+{
+    CrystalReport1 cr = new CrystalReport1();
+    crystalReportViewer1.ReportSource = cr;
+}</code></pre>
+                    </div>
+                    <div class="result-chip"><i class="fas fa-check"></i> Complete answer for Q4</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ── Q5 ── -->
+    <div class="qpanel" id="q4">
+        <div class="qbanner red">
+            <span class="qbanner-icon">🗑️</span>
+            <div><h3>Q5 — Entity Framework: Delete Salesman by ID</h3>
+            <p>User enters a SalesmanID → clicks Delete → record removed from database via EF. Demonstrates Find → Remove → SaveChanges pattern.</p></div>
+        </div>
+        <div class="acc">
+
+            <div class="acc-step open">
+                <div class="acc-hdr" onclick="toggleAcc(this)">
+                    <div class="acc-num an-b">01</div>
+                    <div class="acc-info"><div class="acc-title">Design the Form</div><div class="acc-desc">TextBox for ID + Delete button</div></div>
+                    <i class="fas fa-chevron-down acc-chevron"></i>
+                </div>
+                <div class="acc-body">
+                    <ul class="cl">
+                        <li><i class="fas fa-square ci-b"></i><span><strong>Label</strong> — "Salesman ID:"</span></li>
+                        <li><i class="fas fa-square ci-b"></i><span><strong>TextBox</strong> — Name: <code>txtSalesmanID</code></span></li>
+                        <li><i class="fas fa-square ci-r"></i><span><strong>Button</strong> — Name: <code>btnDelete</code>, Text: "Delete"</span></li>
+                    </ul>
+                    <div class="note"><i class="fas fa-info-circle"></i><div>Make sure Entity Framework is set up and the <strong>Salesmen</strong> table is included in the EF Data Model.</div></div>
+                </div>
+            </div>
+
+            <div class="acc-step open">
+                <div class="acc-hdr" onclick="toggleAcc(this)">
+                    <div class="acc-num an-g">02</div>
+                    <div class="acc-info"><div class="acc-title">Write btnDelete_Click — complete answer</div><div class="acc-desc">Find → Remove → SaveChanges</div></div>
+                    <i class="fas fa-chevron-down acc-chevron"></i>
+                </div>
+                <div class="acc-body">
+                    <p class="explain">EF delete is always 3 steps: <strong>Find</strong> the object by PK, <strong>Remove</strong> it from the context, <strong>SaveChanges</strong> to commit to Oracle.</p>
+                    <div class="code-block">
+                        <pre><code>private void btnDelete_Click(object sender, EventArgs e)
+{
+    // 1. Create EF context
+    DBEntities db = new DBEntities();
+
+    // 2. Parse the ID
+    int id = int.Parse(txtSalesmanID.Text);
+
+    // 3. Find by primary key (returns null if not found)
+    Salesman s = db.Salesmen.Find(id);
+
+    // 4. Safety check
+    if (s != null)
+    {
+        // 5. Mark for deletion
+        db.Salesmen.Remove(s);
+
+        // 6. Commit to database
+        db.SaveChanges();
+
+        MessageBox.Show("Salesman deleted successfully.");
+    }
+    else
+    {
+        MessageBox.Show("Salesman ID not found!");
+    }
+}</code></pre>
+                    </div>
+                    <ul class="cl" style="margin-top:0.65rem">
+                        <li><i class="fas fa-check-circle ci-g"></i><span><code>.Find(id)</code> — searches by primary key, returns null if missing</span></li>
+                        <li><i class="fas fa-check-circle ci-g"></i><span><code>.Remove(s)</code> — marks the record for deletion in the context</span></li>
+                        <li><i class="fas fa-check-circle ci-g"></i><span><code>.SaveChanges()</code> — sends the actual DELETE SQL to Oracle</span></li>
+                        <li><i class="fas fa-exclamation-triangle ci-a"></i><span>Always check <code>if (s != null)</code> — skip and crash otherwise</span></li>
+                    </ul>
+                    <div class="result-chip"><i class="fas fa-check"></i> Complete answer for Q5</div>
+                </div>
+            </div>
+
+            <div class="acc-step open">
+                <div class="acc-hdr" onclick="toggleAcc(this)">
+                    <div class="acc-num an-p">03</div>
+                    <div class="acc-info"><div class="acc-title">Bonus: Alternative using FirstOrDefault()</div><div class="acc-desc">LINQ style — know both for the exam</div></div>
+                    <i class="fas fa-chevron-down acc-chevron"></i>
+                </div>
+                <div class="acc-body">
+                    <div class="code-block">
+                        <pre><code>DBEntities db = new DBEntities();
+int id = int.Parse(txtSalesmanID.Text);
+
+// Alternative find using LINQ
+Salesman s = db.Salesmen
+               .FirstOrDefault(x => x.SalesmanID == id);
+
+if (s != null)
+{
+    db.Salesmen.Remove(s);
+    db.SaveChanges();
+    MessageBox.Show("Deleted!");
+}</code></pre>
+                    </div>
+                    <ul class="cl" style="margin-top:0.65rem">
+                        <li><i class="fas fa-check-circle ci-g"></i><span><code>.Find(id)</code> — only works with primary key, slightly faster</span></li>
+                        <li><i class="fas fa-check-circle ci-g"></i><span><code>.FirstOrDefault(x => ...)</code> — works with any LINQ condition</span></li>
+                        <li><i class="fas fa-info-circle ci-b"></i><span>Both always end with <code>db.SaveChanges()</code> — this never changes</span></li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="footer">ODP.NET Quiz Solutions · Oracle 11g + Visual Studio C# · Spring 2025</div>
+
+    </div>
+</div><!-- end view-quiz -->
+
+<script>
+    /* ── MODE SWITCHER ── */
+    function switchMode(mode) {
+        document.getElementById('view-labs').classList.toggle('active', mode === 'labs');
+        document.getElementById('view-quiz').classList.toggle('active', mode === 'quiz');
+        document.getElementById('mtab-labs').className = 'mode-tab' + (mode === 'labs' ? ' active' : '');
+        document.getElementById('mtab-quiz').className = 'mode-tab' + (mode === 'quiz' ? ' active-q' : '');
+        // hide mobile menu btn on quiz view (no sidebar there)
+        document.getElementById('mob-menu-btn').style.display = (mode === 'quiz') ? 'none' : '';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ── LABS SIDEBAR ── */
+    const labSections = ['lab1','lab2','lab3','lab4','lab5','lab6','quiz-patterns'];
+
+    function goTo(id) {
+        document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        setActive(id);
+        closeDrawer();
+    }
+
+    function setActive(id) {
+        labSections.forEach(s => {
+            ['s-','d-'].forEach(pfx => {
+                const el = document.getElementById(pfx + s);
+                if (el) el.classList.remove('active');
+            });
+        });
+        ['s-','d-'].forEach(pfx => {
+            const el = document.getElementById(pfx + id);
+            if (el) el.classList.add('active');
+        });
+    }
+
+    function openDrawer()  { document.getElementById('drawer').classList.add('open');  document.getElementById('overlay').classList.add('open'); }
+    function closeDrawer() { document.getElementById('drawer').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+
+    /* Intersection Observer for sidebar */
+    const labObs = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) setActive(e.target.id); });
+    }, { rootMargin: '-25% 0px -65% 0px' });
+    labSections.forEach(id => { const el = document.getElementById(id); if (el) labObs.observe(el); });
+
+    /* ── QUIZ TABS ── */
+    function showQ(idx) {
+        document.querySelectorAll('.qpanel').forEach((p,i) => p.classList.toggle('active', i === idx));
+        document.querySelectorAll('.qtab').forEach((t,i) => t.classList.toggle('active', i === idx));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ── ACCORDION ── */
+    function toggleAcc(hdr) {
+        hdr.parentElement.classList.toggle('open');
+    }
+</script>
+</body>
+</html>
